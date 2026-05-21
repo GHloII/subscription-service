@@ -4,6 +4,7 @@ import com.subscription.dto.CreateSubscriptionRequest
 import com.subscription.dto.RenewSubscriptionRequest
 import com.subscription.dto.SubscriptionFilterParams
 import com.subscription.dto.SubscriptionResponse
+import com.subscription.dto.SubscriptionStatistics
 import com.subscription.dto.UpdateStatusRequest
 import com.subscription.mapper.toEntity
 import com.subscription.mapper.toResponse
@@ -108,8 +109,8 @@ class SubscriptionService(
     fun renew(id: UUID, request: RenewSubscriptionRequest): SubscriptionResponse {
         val subscription = findOrThrow(id)
 
-        if (subscription.status != SubscriptionStatus.EXPIRED) {
-            throw IllegalStateException("Only EXPIRED subscriptions can be renewed")
+        if (subscription.status !in listOf(SubscriptionStatus.EXPIRED, SubscriptionStatus.PAUSED)) {
+            throw IllegalStateException("Only EXPIRED or PAUSED subscriptions can be renewed")
         }
 
         val previousStatus = subscription.status
@@ -151,6 +152,16 @@ class SubscriptionService(
                 reason = "Expired automatically"
             )
         }
+    }
+
+    fun getStatistics(): SubscriptionStatistics {
+        return SubscriptionStatistics(
+            total = subscriptionRepository.count(),
+            active = subscriptionRepository.countByStatus(SubscriptionStatus.ACTIVE),
+            paused = subscriptionRepository.countByStatus(SubscriptionStatus.PAUSED),
+            cancelled = subscriptionRepository.countByStatus(SubscriptionStatus.CANCELLED),
+            expired = subscriptionRepository.countByStatus(SubscriptionStatus.EXPIRED)
+        )
     }
 
     private fun findOrThrow(id: UUID): Subscription {
