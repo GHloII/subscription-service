@@ -61,6 +61,8 @@ docker-compose down -v
 | POST | `/api/subscriptions/{id}/renew` | Продлить |
 | GET | `/api/subscriptions/{id}/history` | История статусов |
 | GET | `/api/subscriptions/users/{userId}/active` | Активные подписки пользователя |
+| GET | `/api/subscriptions/statistics` | Статистика по статусам |
+| GET | `/api/subscriptions/export/csv` | Экспорт всех подписок в CSV |
 
 ## Пример запроса
 
@@ -131,12 +133,18 @@ src/main/kotlin/com/subscription/
 └── service/             # Бизнес-логика
 ```
 
-## Scheduler
+## Дополнительные возможности
 
-Каждый день в 01:00 автоматически проверяет подписки с истёкшей `endDate` и переводит их в статус `EXPIRED`. Расписание настраивается в `application.yml`:
+- **Scheduler** — автоматический перевод подписок в EXPIRED (01:00 ежедневно)
+- **Напоминания** — создание уведомлений для подписок, истекающих в ближайшие 3 дня (09:00 ежедневно)
+- **Статистика** — количество подписок по каждому статусу
+- **Экспорт CSV** — выгрузка всех подписок в файл
+
+Расписание настраивается в `application.yml`:
 
 ```yaml
 app:
   scheduler:
     expire-cron: "0 0 1 * * *"
+    notify-cron: "0 0 9 * * *"
 ```
