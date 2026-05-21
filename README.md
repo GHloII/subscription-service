@@ -1,0 +1,142 @@
+# Subscription Service
+
+REST API сервис для управления подписками пользователей.
+
+## Технологии
+
+- **Kotlin 2.0** + **Spring Boot 3.4**
+- **Spring Data JPA** + **PostgreSQL**
+- **Liquibase** — миграции БД
+- **SpringDoc OpenAPI** — Swagger UI документация
+- **Docker Compose** — запуск окружения
+- **JUnit 5** + **Mockito** — unit-тесты
+- **Testcontainers** — интеграционные тесты
+
+## Быстрый старт
+
+### Требования
+
+- Docker Desktop (запущен)
+- JDK 21 (для локальной сборки без Docker)
+
+### Запуск через Docker
+
+```bash
+cd docker
+docker-compose up --build
+```
+
+Приложение будет доступно на `http://localhost:8080`
+
+### Swagger UI
+
+```
+http://localhost:8080/swagger-ui.html
+```
+
+Интерактивная документация — можно отправлять запросы прямо из браузера.
+
+### Остановка
+
+```bash
+docker-compose down
+```
+
+Для полной очистки (включая данные БД):
+
+```bash
+docker-compose down -v
+```
+
+## API Endpoints
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| POST | `/api/subscriptions` | Создать подписку |
+| GET | `/api/subscriptions/{id}` | Получить по ID |
+| GET | `/api/subscriptions` | Список с фильтрами и пагинацией |
+| PATCH | `/api/subscriptions/{id}/status` | Изменить статус |
+| POST | `/api/subscriptions/{id}/pause` | Приостановить |
+| POST | `/api/subscriptions/{id}/cancel` | Отменить |
+| POST | `/api/subscriptions/{id}/renew` | Продлить |
+| GET | `/api/subscriptions/{id}/history` | История статусов |
+| GET | `/api/subscriptions/users/{userId}/active` | Активные подписки пользователя |
+
+## Пример запроса
+
+### Создание подписки
+
+```bash
+curl -X POST http://localhost:8080/api/subscriptions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": 1,
+    "serviceName": "Netflix",
+    "price": 15.99,
+    "startDate": "2025-01-01",
+    "endDate": "2025-12-31"
+  }'
+```
+
+### Приостановка
+
+```bash
+curl -X POST http://localhost:8080/api/subscriptions/{id}/pause
+```
+
+### Продление
+
+```bash
+curl -X POST http://localhost:8080/api/subscriptions/{id}/renew \
+  -H "Content-Type: application/json" \
+  -d '{
+    "newEndDate": "2026-12-31",
+    "newPrice": 19.99
+  }'
+```
+
+## Фильтрация и пагинация
+
+```
+GET /api/subscriptions?userId=1&status=ACTIVE&page=0&size=10&sortBy=createdAt&sortDirection=desc
+```
+
+Доступные фильтры: `userId`, `serviceName`, `status`, `startDateFrom`, `startDateTo`, `endDateFrom`, `endDateTo`
+
+## Запуск тестов
+
+```bash
+# Все тесты (нужен Docker для интеграционных)
+./gradlew test
+
+# Только unit-тесты
+./gradlew test --tests "com.subscription.service.*" --tests "com.subscription.controller.*"
+
+# Только интеграционные
+./gradlew test --tests "com.subscription.integration.*"
+```
+
+## Структура проекта
+
+```
+src/main/kotlin/com/subscription/
+├── config/              # OpenAPI конфигурация
+├── controller/          # REST контроллеры
+├── dto/                 # Request/Response объекты
+├── exception/           # Глобальная обработка ошибок
+├── mapper/              # Маппинг Entity <-> DTO
+├── model/               # JPA сущности и enum
+├── repository/          # Spring Data JPA репозитории
+├── scheduler/           # Автоматическое истечение подписок
+└── service/             # Бизнес-логика
+```
+
+## Scheduler
+
+Каждый день в 01:00 автоматически проверяет подписки с истёкшей `endDate` и переводит их в статус `EXPIRED`. Расписание настраивается в `application.yml`:
+
+```yaml
+app:
+  scheduler:
+    expire-cron: "0 0 1 * * *"
+```
