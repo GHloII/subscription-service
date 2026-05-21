@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import java.math.BigDecimal
 import java.time.LocalDate
 
-@SpringBootTest
+@SpringBootTest(properties = ["app.scheduler.expire-cron=-", "app.scheduler.notify-cron=-"])
 @AutoConfigureMockMvc
 @Testcontainers
 class SubscriptionIntegrationTest {
@@ -50,8 +50,8 @@ class SubscriptionIntegrationTest {
             userId = 1L,
             serviceName = "Netflix",
             price = BigDecimal("15.99"),
-            startDate = LocalDate.of(2025, 1, 1),
-            endDate = LocalDate.of(2025, 12, 31)
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusYears(1)
         )
 
         val createResult = mockMvc.perform(

@@ -39,8 +39,8 @@ class SubscriptionServiceTest {
             userId = 1L,
             serviceName = "Netflix",
             price = BigDecimal("15.99"),
-            startDate = LocalDate.of(2025, 1, 1),
-            endDate = LocalDate.of(2025, 12, 31)
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusYears(1)
         )
 
         val saved = Subscription(
@@ -48,8 +48,8 @@ class SubscriptionServiceTest {
             userId = 1L,
             serviceName = "Netflix",
             price = BigDecimal("15.99"),
-            startDate = LocalDate.of(2025, 1, 1),
-            endDate = LocalDate.of(2025, 12, 31)
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusYears(1)
         )
 
         whenever(subscriptionRepository.save(any<Subscription>())).thenReturn(saved)
@@ -73,8 +73,8 @@ class SubscriptionServiceTest {
             userId = 1L,
             serviceName = "Netflix",
             price = BigDecimal("15.99"),
-            startDate = LocalDate.of(2025, 12, 31),
-            endDate = LocalDate.of(2025, 1, 1)
+            startDate = LocalDate.now().plusDays(10),
+            endDate = LocalDate.now().plusDays(1)
         )
 
         assertThrows<IllegalArgumentException> {

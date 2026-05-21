@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.subscription.dto.CreateSubscriptionRequest
 import com.subscription.dto.SubscriptionResponse
 import com.subscription.model.SubscriptionStatus
+import com.subscription.service.CsvExportService
 import com.subscription.service.StatusHistoryService
 import com.subscription.service.SubscriptionService
 import org.junit.jupiter.api.Test
@@ -38,14 +39,17 @@ class SubscriptionControllerTest {
     @MockitoBean
     lateinit var statusHistoryService: StatusHistoryService
 
+    @MockitoBean
+    lateinit var csvExportService: CsvExportService
+
     @Test
     fun `POST create should return 201`() {
         val request = CreateSubscriptionRequest(
             userId = 1L,
             serviceName = "Netflix",
             price = BigDecimal("15.99"),
-            startDate = LocalDate.of(2025, 1, 1),
-            endDate = LocalDate.of(2025, 12, 31)
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusYears(1)
         )
 
         val response = SubscriptionResponse(
@@ -54,8 +58,8 @@ class SubscriptionControllerTest {
             serviceName = "Netflix",
             status = SubscriptionStatus.ACTIVE,
             price = BigDecimal("15.99"),
-            startDate = LocalDate.of(2025, 1, 1),
-            endDate = LocalDate.of(2025, 12, 31),
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusYears(1),
             createdAt = Instant.now(),
             updatedAt = Instant.now()
         )
@@ -74,7 +78,7 @@ class SubscriptionControllerTest {
 
     @Test
     fun `POST create should return 400 when serviceName is blank`() {
-        val json = """{"userId": 1, "serviceName": "", "price": 15.99, "startDate": "2025-01-01", "endDate": "2025-12-31"}"""
+        val json = """{"userId": 1, "serviceName": "", "price": 15.99, "startDate": "${LocalDate.now()}", "endDate": "${LocalDate.now().plusYears(1)}"}"""
 
         mockMvc.perform(
             post("/api/subscriptions")
@@ -93,8 +97,8 @@ class SubscriptionControllerTest {
             serviceName = "Spotify",
             status = SubscriptionStatus.ACTIVE,
             price = BigDecimal("9.99"),
-            startDate = LocalDate.of(2025, 1, 1),
-            endDate = LocalDate.of(2025, 6, 30),
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusMonths(6),
             createdAt = Instant.now(),
             updatedAt = Instant.now()
         )
