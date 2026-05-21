@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-status-history
+      author: developer
+      changes:
+        - createTable:
+            tableName: status_history
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: subscription_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: previous_status
+                  type: varchar(50)
+              - column:
+                  name: new_status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(500)
+        - addForeignKeyConstraint:
+            baseTableName: status_history
+            baseColumnNames: subscription_id
+            referencedTableName: subscriptions
+            referencedColumnNames: id
+            constraintName: fk_status_history_subscription
+        - createIndex:
+            indexName: idx_status_history_subscription_id
+            tableName: status_history
+            columns:
+              - column:
+                  name: subscription_id

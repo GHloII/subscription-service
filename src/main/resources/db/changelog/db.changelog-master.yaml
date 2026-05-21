@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-create-subscription.yaml
+  - include:
+      file: db/changelog/002-create-status-history.yaml
