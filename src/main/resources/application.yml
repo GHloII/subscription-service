@@ -11,6 +11,10 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+app:
+  scheduler:
+    expire-cron: "0 0 1 * * *"
+
 management:
   endpoints:
     web:
