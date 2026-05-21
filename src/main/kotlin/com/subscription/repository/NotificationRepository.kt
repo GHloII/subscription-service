@@ -9,4 +9,6 @@ interface NotificationRepository : JpaRepository<Notification, Long> {
     fun findAllBySubscriptionId(subscriptionId: UUID): List<Notification>
 
     fun findAllBySentFalse(): List<Notification>
+
+    fun existsBySubscriptionIdAndSentFalse(subscriptionId: UUID): Boolean
 }
