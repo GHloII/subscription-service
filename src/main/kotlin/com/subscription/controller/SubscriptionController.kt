@@ -5,8 +5,10 @@ import com.subscription.dto.RenewSubscriptionRequest
 import com.subscription.dto.SubscriptionFilterParams
 import com.subscription.dto.SubscriptionResponse
 import com.subscription.dto.StatusHistoryResponse
+import com.subscription.dto.SubscriptionStatistics
 import com.subscription.dto.UpdateStatusRequest
 import com.subscription.model.SubscriptionStatus
+import com.subscription.service.CsvExportService
 import com.subscription.service.StatusHistoryService
 import com.subscription.service.SubscriptionService
 import io.swagger.v3.oas.annotations.Operation
@@ -25,7 +27,8 @@ import java.util.UUID
 @Tag(name = "Subscriptions", description = "Управление подписками пользователей")
 class SubscriptionController(
     private val subscriptionService: SubscriptionService,
-    private val statusHistoryService: StatusHistoryService
+    private val statusHistoryService: StatusHistoryService,
+    private val csvExportService: CsvExportService
 ) {
 
     @Operation(summary = "Создать подписку", description = "Создает новую подписку со статусом ACTIVE")
@@ -112,5 +115,21 @@ class SubscriptionController(
     @GetMapping("/users/{userId}/active")
     fun getActiveByUser(@PathVariable userId: Long): ResponseEntity<List<SubscriptionResponse>> {
         return ResponseEntity.ok(subscriptionService.getActiveByUserId(userId))
+    }
+
+    @Operation(summary = "Статистика подписок", description = "Количество подписок по каждому статусу")
+    @GetMapping("/statistics")
+    fun getStatistics(): ResponseEntity<SubscriptionStatistics> {
+        return ResponseEntity.ok(subscriptionService.getStatistics())
+    }
+
+    @Operation(summary = "Экспорт в CSV", description = "Скачать список всех подписок в формате CSV")
+    @GetMapping("/export/csv", produces = ["text/csv"])
+    fun exportCsv(): ResponseEntity<ByteArray> {
+        val csv = csvExportService.exportAllToCsv()
+        return ResponseEntity.ok()
+            .header("Content-Disposition", "attachment; filename=subscriptions.csv")
+            .header("Content-Type", "text/csv")
+            .body(csv)
     }
 }

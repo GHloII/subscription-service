@@ -14,4 +14,6 @@ interface SubscriptionRepository : JpaRepository<Subscription, UUID>, JpaSpecifi
     fun findAllByUserIdAndStatus(userId: Long, status: SubscriptionStatus): List<Subscription>
 
     fun findAllByStatusAndEndDateBefore(status: SubscriptionStatus, date: LocalDate): List<Subscription>
+
+    fun countByStatus(status: SubscriptionStatus): Long
 }
