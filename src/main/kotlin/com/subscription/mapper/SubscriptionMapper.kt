@@ -9,11 +9,11 @@ import com.subscription.model.SubscriptionStatus
 
 fun CreateSubscriptionRequest.toEntity(): Subscription {
     return Subscription(
-        userId = this.userId,
+        userId = requireNotNull(this.userId) { "userId is required" },
         serviceName = this.serviceName,
-        price = this.price,
-        startDate = this.startDate,
-        endDate = this.endDate,
+        price = requireNotNull(this.price) { "price is required" },
+        startDate = requireNotNull(this.startDate) { "startDate is required" },
+        endDate = requireNotNull(this.endDate) { "endDate is required" },
         status = SubscriptionStatus.ACTIVE
     )
 }
