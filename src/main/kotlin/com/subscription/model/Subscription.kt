@@ -1,6 +1,8 @@
 package com.subscription.model
 
 import jakarta.persistence.*
+import org.hibernate.annotations.CreationTimestamp
+import org.hibernate.annotations.UpdateTimestamp
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -34,9 +36,11 @@ class Subscription(
     @Column(name = "end_date", nullable = false)
     var endDate: LocalDate,
 
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
 
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now()
 )
