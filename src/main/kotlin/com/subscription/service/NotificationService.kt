@@ -27,8 +27,12 @@ class NotificationService(
         ).filter { it.endDate.isAfter(LocalDate.now()) }
 
         expiringSoon.forEach { subscription ->
+            val subId = requireNotNull(subscription.id) { "Subscription must have an id" }
+            if (notificationRepository.existsBySubscriptionIdAndSentFalse(subId)) {
+                return@forEach
+            }
             val notification = Notification(
-                subscriptionId = requireNotNull(subscription.id) { "Subscription must have an id" },
+                subscriptionId = subId,
                 message = "Подписка '${subscription.serviceName}' истекает ${subscription.endDate}"
             )
             notificationRepository.save(notification)

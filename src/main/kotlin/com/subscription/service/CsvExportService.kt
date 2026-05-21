@@ -13,9 +13,21 @@ class CsvExportService(
         val header = "id,userId,serviceName,status,price,startDate,endDate,createdAt,updatedAt"
 
         val rows = subscriptions.joinToString("\n") { s ->
-            "${s.id},${s.userId},${s.serviceName},${s.status},${s.price},${s.startDate},${s.endDate},${s.createdAt},${s.updatedAt}"
+            listOf(
+                s.id, s.userId, s.serviceName, s.status,
+                s.price, s.startDate, s.endDate, s.createdAt, s.updatedAt
+            ).joinToString(",") { field -> escapeCsv(field.toString()) }
         }
 
-        return "$header\n$rows".toByteArray(Charsets.UTF_8)
+        val bom = "\uFEFF"
+        return "$bom$header\n$rows".toByteArray(Charsets.UTF_8)
+    }
+
+    private fun escapeCsv(value: String): String {
+        return if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+            "\"${value.replace("\"", "\"\"")}\""
+        } else {
+            value
+        }
     }
 }

@@ -18,7 +18,6 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -30,8 +29,14 @@ class SubscriptionService(
 
     @Transactional
     fun create(request: CreateSubscriptionRequest): SubscriptionResponse {
-        require(request.endDate.isAfter(request.startDate)) {
+        val startDate = requireNotNull(request.startDate) { "startDate is required" }
+        val endDate = requireNotNull(request.endDate) { "endDate is required" }
+
+        require(endDate.isAfter(startDate)) {
             "endDate must be after startDate"
+        }
+        require(!startDate.isBefore(LocalDate.now())) {
+            "startDate must not be in the past"
         }
 
         val subscription = request.toEntity()
@@ -82,7 +87,6 @@ class SubscriptionService(
         }
 
         subscription.status = request.status
-        subscription.updatedAt = Instant.now()
         val saved = subscriptionRepository.save(subscription)
 
         statusHistoryService.saveStatusChange(
@@ -109,14 +113,13 @@ class SubscriptionService(
     fun renew(id: UUID, request: RenewSubscriptionRequest): SubscriptionResponse {
         val subscription = findOrThrow(id)
 
-        if (subscription.status !in listOf(SubscriptionStatus.EXPIRED, SubscriptionStatus.PAUSED)) {
-            throw IllegalStateException("Only EXPIRED or PAUSED subscriptions can be renewed")
+        if (subscription.status != SubscriptionStatus.EXPIRED) {
+            throw IllegalStateException("Only EXPIRED subscriptions can be renewed")
         }
 
         val previousStatus = subscription.status
         subscription.endDate = request.newEndDate
         subscription.status = SubscriptionStatus.ACTIVE
-        subscription.updatedAt = Instant.now()
 
         if (request.newPrice != null) {
             subscription.price = request.newPrice
@@ -140,14 +143,14 @@ class SubscriptionService(
         val expired = subscriptionRepository.findAllByStatusAndEndDateBefore(SubscriptionStatus.ACTIVE, today)
 
         expired.forEach { subscription ->
-            val previousStatus = subscription.status
             subscription.status = SubscriptionStatus.EXPIRED
-            subscription.updatedAt = Instant.now()
-            subscriptionRepository.save(subscription)
+        }
+        subscriptionRepository.saveAll(expired)
 
+        expired.forEach { subscription ->
             statusHistoryService.saveStatusChange(
                 subscriptionId = requireNotNull(subscription.id) { "Subscription must have an id" },
-                previousStatus = previousStatus,
+                previousStatus = SubscriptionStatus.ACTIVE,
                 newStatus = SubscriptionStatus.EXPIRED,
                 reason = "Expired automatically"
             )
